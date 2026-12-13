@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16
+    container_name: smart-event-ticketing-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: event_user
+      POSTGRES_PASSWORD: event_password
+      POSTGRES_DB: smart_event_ticketing
+    ports:
+      - "5432:5432"
+    volumes:
+      - event_ticketing_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U event_user -d smart_event_ticketing"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  event_ticketing_data:
