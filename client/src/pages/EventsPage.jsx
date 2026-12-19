@@ -47,13 +47,22 @@ export default function EventsPage() {
 
       <form className="filter-bar" onSubmit={handleSearchSubmit}>
         <input
+          id="events-search"
+          name="search"
+          aria-label="Search events by name or venue"
           type="text"
           placeholder="Search events by name or venue..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           style={{ flex: "1 1 240px" }}
         />
-        <select value={category} onChange={(e) => setCategory(e.target.value)}>
+        <select
+          id="events-category"
+          name="category"
+          aria-label="Filter events by category"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+        >
           <option value="ALL">All Categories</option>
           <option value="Conference">Conference</option>
           <option value="Concert">Concert</option>
@@ -62,7 +71,14 @@ export default function EventsPage() {
           <option value="Club">Club / Campus</option>
           <option value="Church">Church / Community</option>
         </select>
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        <input
+          id="events-date"
+          name="date"
+          aria-label="Filter events by date"
+          type="date"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+        />
         <button type="submit" className="btn btn-primary btn-sm">
           Search
         </button>

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import Navbar from "./components/Navbar.jsx";
 import { useAuth } from "./context/AuthContext.jsx";
@@ -10,8 +11,9 @@ import ResetPasswordPage from "./pages/ResetPasswordPage.jsx";
 import MyTicketsPage from "./pages/MyTicketsPage.jsx";
 import FeedbackPage from "./pages/FeedbackPage.jsx";
 import OrganizerDashboardPage from "./pages/OrganizerDashboardPage.jsx";
-import GateScannerPage from "./pages/GateScannerPage.jsx";
 import AdminDashboardPage from "./pages/AdminDashboardPage.jsx";
+
+const GateScannerPage = lazy(() => import("./pages/GateScannerPage.jsx"));
 
 function ProtectedRoute({ roles, children }) {
   const { user, loading } = useAuth();
@@ -61,7 +63,9 @@ export default function App() {
           path="/gate"
           element={
             <ProtectedRoute roles={["GATE_STAFF"]}>
-              <GateScannerPage />
+              <Suspense fallback={<p className="muted" style={{ marginTop: "24px" }}>Loading scanner...</p>}>
+                <GateScannerPage />
+              </Suspense>
             </ProtectedRoute>
           }
         />

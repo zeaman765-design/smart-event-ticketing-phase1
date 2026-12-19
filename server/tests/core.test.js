@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { generateTicketCode, signQrToken, verifyQrToken } from "../src/services/qr.service.js";
 import { calculateDiscountedTotal } from "../src/controllers/order.controller.js";
 import { validateFeedbackTicketAccess } from "../src/controllers/feedback.controller.js";
+import { isTransientDbError, prisma, withReadReconnect } from "../src/config/prisma.js";
 
 test("QR service generates unique ticket codes and signs/verifies tokens without PII", () => {
   const code1 = generateTicketCode();
@@ -97,5 +98,48 @@ test("Feedback ticket routes allow any authenticated user so ownership check han
     const middlewareNames = layer.route.stack.map((s) => s.name);
     assert.equal(middlewareNames.includes("authenticate"), true);
     assert.equal(middlewareNames.some((n) => n === "" || n === "requireRole"), false);
+  }
+});
+
+test("BUG-01/BUG-05 regression: withReadReconnect recovers once on transient P1017 and does not mask real errors", async () => {
+  assert.equal(isTransientDbError({ code: "P1017", message: "Server has closed the connection." }), true);
+  assert.equal(isTransientDbError({ code: "P2002", message: "Unique constraint failed" }), false);
+
+  const originalConnect = prisma.$connect;
+  let connectCalls = 0;
+  prisma.$connect = async () => {
+    connectCalls += 1;
+  };
+
+  try {
+    let attempts = 0;
+    const recovered = await withReadReconnect(async () => {
+      attempts += 1;
+      if (attempts === 1) {
+        const err = new Error("Server has closed the connection.");
+        err.code = "P1017";
+        throw err;
+      }
+      return "ok";
+    });
+    assert.equal(recovered, "ok");
+    assert.equal(attempts, 2);
+    assert.equal(connectCalls, 1);
+
+    // Non-transient error must not be retried or hidden
+    let realAttempts = 0;
+    await assert.rejects(
+      () =>
+        withReadReconnect(async () => {
+          realAttempts += 1;
+          const err = new Error("Constraint error");
+          err.code = "P2002";
+          throw err;
+        }),
+      /Constraint error/
+    );
+    assert.equal(realAttempts, 1);
+  } finally {
+    prisma.$connect = originalConnect;
   }
 });

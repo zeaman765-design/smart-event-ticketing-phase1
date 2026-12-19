@@ -1,4 +1,4 @@
-import { prisma } from "../config/prisma.js";
+import { prisma, withReadReconnect } from "../config/prisma.js";
 import { verifyQrToken } from "../services/qr.service.js";
 
 export async function listAssignedEvents(req, res) {
@@ -45,9 +45,11 @@ export async function searchEventTickets(req, res) {
     const { eventId } = req.params;
     const q = String(req.query.q || "").trim();
 
-    const assignment = await prisma.eventStaff.findUnique({
-      where: { eventId_userId: { eventId, userId: req.user.id } },
-    });
+    const assignment = await withReadReconnect(() =>
+      prisma.eventStaff.findUnique({
+        where: { eventId_userId: { eventId, userId: req.user.id } },
+      })
+    );
 
     if (!assignment) {
       return res.status(403).json({
@@ -99,9 +101,11 @@ export async function scanOrLookupTicket(req, res) {
     const { eventId } = req.params;
     const { qrToken, ticketCode } = req.body;
 
-    const assignment = await prisma.eventStaff.findUnique({
-      where: { eventId_userId: { eventId, userId: req.user.id } },
-    });
+    const assignment = await withReadReconnect(() =>
+      prisma.eventStaff.findUnique({
+        where: { eventId_userId: { eventId, userId: req.user.id } },
+      })
+    );
 
     if (!assignment) {
       return res.status(403).json({
@@ -232,9 +236,11 @@ export async function scanOrLookupTicket(req, res) {
 export async function getOfflineCache(req, res) {
   try {
     const { eventId } = req.params;
-    const assignment = await prisma.eventStaff.findUnique({
-      where: { eventId_userId: { eventId, userId: req.user.id } },
-    });
+    const assignment = await withReadReconnect(() =>
+      prisma.eventStaff.findUnique({
+        where: { eventId_userId: { eventId, userId: req.user.id } },
+      })
+    );
     if (!assignment) {
       return res.status(403).json({ message: "You are not assigned to this event." });
     }
@@ -276,9 +282,11 @@ export async function syncOfflineScans(req, res) {
     const { eventId } = req.params;
     const { scans } = req.body;
 
-    const assignment = await prisma.eventStaff.findUnique({
-      where: { eventId_userId: { eventId, userId: req.user.id } },
-    });
+    const assignment = await withReadReconnect(() =>
+      prisma.eventStaff.findUnique({
+        where: { eventId_userId: { eventId, userId: req.user.id } },
+      })
+    );
     if (!assignment) {
       return res.status(403).json({ message: "You are not assigned to this event." });
     }

@@ -1,4 +1,4 @@
-import { prisma } from "../config/prisma.js";
+import { prisma, withReadReconnect } from "../config/prisma.js";
 import { sendEventNotificationEmail } from "../services/email.service.js";
 
 export async function listPublishedEvents(req, res) {
@@ -29,25 +29,27 @@ export async function listPublishedEvents(req, res) {
       }
     }
 
-    const events = await prisma.event.findMany({
-      where,
-      orderBy: { startsAt: "asc" },
-      include: {
-        organizer: { select: { id: true, fullName: true } },
-        ticketTypes: {
-          orderBy: { price: "asc" },
-          select: {
-            id: true,
-            name: true,
-            description: true,
-            price: true,
-            quantity: true,
-            sold: true,
-            salesEnd: true,
+    const events = await withReadReconnect(() =>
+      prisma.event.findMany({
+        where,
+        orderBy: { startsAt: "asc" },
+        include: {
+          organizer: { select: { id: true, fullName: true } },
+          ticketTypes: {
+            orderBy: { price: "asc" },
+            select: {
+              id: true,
+              name: true,
+              description: true,
+              price: true,
+              quantity: true,
+              sold: true,
+              salesEnd: true,
+            },
           },
         },
-      },
-    });
+      })
+    );
 
     return res.json({ events });
   } catch (error) {

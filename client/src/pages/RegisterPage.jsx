@@ -40,9 +40,12 @@ export default function RegisterPage() {
 
         <form onSubmit={handleSubmit} className="form-stack">
           <div className="field">
-            <label>Full Name</label>
+            <label htmlFor="register-fullName">Full Name</label>
             <input
+              id="register-fullName"
+              name="fullName"
               type="text"
+              autoComplete="name"
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
@@ -50,9 +53,12 @@ export default function RegisterPage() {
             />
           </div>
           <div className="field">
-            <label>Email</label>
+            <label htmlFor="register-email">Email</label>
             <input
+              id="register-email"
+              name="email"
               type="email"
+              autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -60,9 +66,12 @@ export default function RegisterPage() {
             />
           </div>
           <div className="field">
-            <label>Password (min 6 characters)</label>
+            <label htmlFor="register-password">Password (min 6 characters)</label>
             <input
+              id="register-password"
+              name="password"
               type="password"
+              autoComplete="new-password"
               required
               minLength={6}
               value={password}
@@ -71,8 +80,8 @@ export default function RegisterPage() {
             />
           </div>
           <div className="field">
-            <label>Account Role</label>
-            <select value={role} onChange={(e) => setRole(e.target.value)}>
+            <label htmlFor="register-role">Account Role</label>
+            <select id="register-role" name="role" value={role} onChange={(e) => setRole(e.target.value)}>
               <option value="ATTENDEE">Attendee (Buy tickets &amp; attend)</option>
               <option value="ORGANIZER">Organizer (Create &amp; manage events)</option>
               <option value="GATE_STAFF">Gate Staff (Scan QR tickets)</option>
