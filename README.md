@@ -1,475 +1,387 @@
-Evently — Smart Event Ticketing, Attendance Verification & Feedback Portal
+# Evently — Smart Event Ticketing, Attendance Verification & Feedback Portal
+
+Evently is a web-based event management and ticketing platform built to simplify event discovery, registration, ticket purchasing, attendance verification, and post-event feedback.
+
+The platform provides attendees with a place to discover events and manage tickets, while organizers can manage events and monitor sales, attendance, and feedback. Authorized gate staff can verify tickets, and administrators have platform oversight capabilities.
+
+> **Project status:** Academic project and demonstration platform. Hosted frontend and backend services are available, but deployment and end-to-end workflows should be tested before relying on them. The project is not a production-certified payment or ticketing system.
+
+## Contents
+
+- [Features](#features)
+- [User roles](#user-roles)
+- [Technology stack](#technology-stack)
+- [Repository structure](#repository-structure)
+- [Requirements](#requirements)
+- [Local setup](#local-setup)
+- [Environment variables](#environment-variables)
+- [Database setup](#database-setup)
+- [Run the application](#run-the-application)
+- [Testing](#testing)
+- [Deployment on Render](#deployment-on-render)
+- [Payment integration](#payment-integration)
+- [Security notes](#security-notes)
+
+## Features
+
+### Authentication and user management
+- User registration and login.
+- Password hashing with bcrypt.
+- JWT-based authentication.
+- Role-based access control.
+- Password-reset email workflow.
+
+### Event management
+- Create, edit, publish, and cancel events.
+- Manage event descriptions, dates, venues, and ticket categories.
+- Configure ticket prices and quantities.
+- View event information through organizer dashboards.
+- Notify registered attendees about event updates and cancellations.
+
+### Ticket and order management
+- Purchase tickets through a demo payment workflow.
+- Generate unique tickets with QR codes.
+- Transfer tickets between attendees.
+- Support cancellation and refund workflows.
+- Track order, payment, and ticket status.
+
+### QR attendance verification
+- Generate QR codes for issued tickets.
+- Verify tickets using signed QR data and HMAC.
+- Allow authorized gate staff to check in attendees.
+- Detect invalid, transferred, refunded, and already-used tickets.
+- Record check-ins and prevent duplicate attendance scans.
+- Support offline scanning and later synchronization.
+
+### Feedback and reporting
+- Invite eligible attendees to submit feedback.
+- Collect ratings and comments.
+- Prevent duplicate feedback submissions.
+- Provide organizers with feedback summaries.
+- Export attendee information to CSV.
+- View ticket sales, revenue, and attendance information in dashboards.
+
+## User roles
+
+| Role | Main responsibilities |
+|---|---|
+| Attendee | Discover events, purchase and manage tickets, transfer tickets, and submit feedback. |
+| Organizer | Create and manage events, monitor ticket sales and attendance, and review feedback. |
+| Gate staff | Scan and verify tickets and manage event check-ins. |
+| Administrator | Oversee platform operations. |
+
+## Technology stack
+
+| Area | Technology |
+|---|---|
+| Frontend | React 18, Vite, JavaScript |
+| Routing | React Router |
+| Backend | Node.js, Express.js |
+| Database | PostgreSQL |
+| ORM | Prisma 6 |
+| Authentication | JWT, bcrypt |
+| QR verification | QR codes, HMAC signatures |
+| Email | SMTP / Nodemailer |
+| Payment | Demo payment workflow; Daraja adapter |
+| Testing | Node.js built-in test runner |
+
+## Repository structure
+
+```text
+smart-event-ticketing-phase1/
+├── client/                 # React + Vite frontend
+│   ├── src/
+│   ├── .env.example
+│   └── package.json
+├── server/                 # Express API and Prisma
+│   ├── prisma/
+│   │   └── schema.prisma
+│   ├── src/
+│   ├── tests/
+│   ├── .env.example
+│   └── package.json
+├── package.json            # Root development scripts
+└── README.md
+```
 
-Evently is a web-based event management and ticketing platform designed to simplify event discovery, registration, ticket purchasing, attendance verification, and post-event feedback.
+## Requirements
 
-The platform provides event organizers with tools to manage events, monitor ticket sales, verify attendees using QR codes, and communicate important event updates. It also provides attendees with a convenient way to discover events, purchase tickets, manage bookings, and share feedback.
+For local development, install:
 
-Evently uses role-based access control to provide separate functionality for attendees, organizers, gate staff, and administrators.
+- Node.js 20 LTS or newer.
+- npm.
+- PostgreSQL 16 (or a compatible PostgreSQL server).
+- A modern web browser.
+- SMTP credentials if you want to test email delivery.
 
-Features
+## Local setup
 
-1. Authentication and User Management
+### 1. Clone the repository
 
-User registration and login.
-
-Secure password hashing using bcrypt.
-
-Password reset through email.
-
-JWT-based authentication.
-
-Role-based access control (RBAC).
-
-Separate permissions for attendees, organizers, gate staff, and administrators.
-
-2. Event Management
-
-Create, edit, publish, and cancel events.
-
-Manage event descriptions, dates, venues, and ticket types.
-
-Support multiple ticket categories with different prices and quantities.
-
-Monitor event information through organizer dashboards.
-
-Notify registered attendees about event updates and cancellations.
-
-3. Ticket Management
-
-Purchase event tickets through the demo payment environment.
-
-Generate unique tickets with QR codes.
-
-Support ticket transfers between attendees.
-
-Support ticket cancellation and refund workflows.
-
-Prevent duplicate ticket issuance during payment processing.
-
-Track ticket status and availability.
-
-4. QR Code Attendance Verification
-
-Generate QR codes for issued tickets.
-
-Verify tickets using QR codes.
-
-Protect QR data using HMAC signatures.
-
-Allow authorized gate staff to verify attendee tickets.
-
-Maintain check-in records.
-
-Detect invalid, transferred, refunded, and already-used tickets.
-
-Support offline ticket scanning and synchronization functionality.
-
-5. Feedback Management
-
-Send feedback invitations to eligible attendees.
-
-Allow attendees to rate events and submit comments.
-
-Prevent duplicate feedback submissions.
-
-Validate feedback ownership and eligibility.
-
-Provide organizers with feedback summaries and statistics.
-
-6. Reporting and Dashboards
-
-Export attendee information to CSV.
-
-View event and ticket-related information through application dashboards.
-
-Monitor ticket sales and revenue.
-
-Track attendance and check-in statistics.
-
-Review attendee feedback.
-
-Technology Stack
-
-Component
-
-Technology
-
-Frontend
-
-React, Vite, JavaScript
-
-Backend
-
-Node.js, Express.js
-
-Database
-
-PostgreSQL 16
-
-ORM
-
-Prisma 6
-
-Authentication
-
-JWT and bcrypt
-
-QR Verification
-
-QR codes and HMAC signatures
-
-Email
-
-SMTP
-
-Testing
-
-Node.js test runner and custom benchmark
-
-Payment
-
-Demo payment environment; Daraja adapter implemented
-
-User Roles
-
-Role
-
-Main Responsibilities
-
-Attendee
-
-Discover events, purchase tickets, manage tickets, transfer tickets, and submit feedback.
-
-Organizer
-
-Create and manage events, monitor ticket sales, view attendance, and review feedback.
-
-Gate Staff
-
-Scan and verify tickets and manage event check-ins.
-
-Administrator
-
-Manage and oversee platform operations.
-
-Requirements
-
-Before running the application, make sure you have:
-
-Node.js 20 LTS or newer.
-
-npm.
-
-PostgreSQL 16.
-
-A modern web browser.
-
-SMTP configuration for email functionality.
-
-Installation
-
-1. Clone or Download the Project
-
-Clone the repository:
-
-git clone <repository-url>
-
-Navigate to the project directory:
-
+```bash
+git clone https://github.com/zeaman765-design/smart-event-ticketing-phase1.git
 cd smart-event-ticketing-phase1
+```
 
-2. Install Dependencies
+### 2. Install dependencies
 
-Install the root dependencies:
+Install the root development dependency and the frontend/backend dependencies:
 
+```bash
 npm install
-
-Install backend dependencies:
-
 npm install --prefix server
-
-Install frontend dependencies:
-
 npm install --prefix client
+```
 
-3. Configure Environment Variables
+### 3. Create environment files
 
-Create your backend environment file:
+Create the backend environment file by copying the example:
 
-Copy server/.env.example to server/.env.
+**Windows PowerShell**
+```powershell
+Copy-Item server/.env.example server/.env
+```
 
-Configure your PostgreSQL connection string.
+**macOS / Linux**
+```bash
+cp server/.env.example server/.env
+```
 
-Configure the required JWT and application settings.
+Create the frontend environment file:
 
-Configure SMTP settings if you want to test email functionality.
+**Windows PowerShell**
+```powershell
+Copy-Item client/.env.example client/.env
+```
 
-Add payment-related credentials only if you intend to configure the corresponding payment integration.
+**macOS / Linux**
+```bash
+cp client/.env.example client/.env
+```
 
-Important: Never commit .env files, passwords, API keys, SMTP credentials, database credentials, or other secrets to Git.
+Update the values as described in [Environment variables](#environment-variables).
 
-Database Setup
+## Environment variables
 
-Ensure PostgreSQL 16 is installed and running.
+### Backend: `server/.env`
 
-The local development database configuration used during development is:
+| Variable | Required | Description |
+|---|---:|---|
+| `DATABASE_URL` | Yes | PostgreSQL connection string. |
+| `CLIENT_URL` | Recommended | Exact frontend origin allowed by CORS, e.g. `http://localhost:5173`. |
+| `JWT_SECRET` | Yes for secure use | Secret used to sign authentication tokens. Replace the development example with a strong, unique value. |
+| `QR_SECRET` | Yes for secure use | Secret used to sign/verify QR data. Replace the development example with a strong, unique value. |
+| `PORT` | No | API port. Defaults to `3000`; hosting providers may inject this value. |
+| `NODE_ENV` | No | Runtime environment, such as `development` or `production`. |
+| `SMTP_HOST` | No | SMTP server hostname. |
+| `SMTP_PORT` | No | SMTP server port; defaults to `587`. |
+| `SMTP_USER` | No | SMTP username. |
+| `SMTP_PASS` | No | SMTP password or app password. |
+| `SMTP_FROM` | No | Sender address shown in outgoing emails. |
+| `DARAJA_BASE_URL` | No | Daraja API base URL; defaults to the sandbox endpoint. |
+| `DARAJA_CONSUMER_KEY` | No | Daraja consumer key. |
+| `DARAJA_CONSUMER_SECRET` | No | Daraja consumer secret. |
+| `DARAJA_SHORTCODE` | No | Daraja business shortcode. |
+| `DARAJA_PASSKEY` | No | Daraja passkey. |
+| `DARAJA_CALLBACK_URL` | No | Public payment callback URL. |
+| `PAYMENT_WEBHOOK_SECRET` | No | Secret used to validate payment webhook requests. |
 
-Setting
+The backend example file contains development defaults. Do not use those defaults for a public deployment.
 
-Value
+### Frontend: `client/.env`
 
-Database
+| Variable | Required | Description |
+|---|---:|---|
+| `VITE_API_URL` | Yes for deployment | Base URL of the backend API, without an endpoint path. |
 
-smart_event_ticketing
+For local development:
 
-User
+```env
+VITE_API_URL=http://localhost:3000
+```
 
-event_user
+Vite exposes variables prefixed with `VITE_` to browser code. Never put private credentials or server secrets in frontend environment variables.
 
-Port
+## Database setup
 
-5432
+1. Create a PostgreSQL database and user for local development.
+2. Set `DATABASE_URL` in `server/.env` to the connection string for that database.
+3. From the repository root, run:
 
-Configure the correct database connection string in server/.env.
+```bash
+npm run db:migrate
+```
 
-Run Prisma migrations:
+4. Generate the Prisma Client if needed:
 
-npm run db:migrate --prefix server
-
-Generate the Prisma Client if necessary:
-
+```bash
 npm run db:generate --prefix server
+```
 
-Note: Run database migrations only when setting up or intentionally updating your development database. Do not run migrations against an existing database without reviewing the migration and backing up important data.
+5. To inspect records with Prisma Studio:
 
-Running the Application
+```bash
+npm run db:studio
+```
 
-Evently requires the backend and frontend to run in separate terminals.
+**Database safety:** Migrations change database structure. Review migrations and back up important data before applying them. Do not run development migrations against a hosted or production database unless the deployment plan explicitly requires it and the migration has been reviewed.
 
-1. Start the Backend
+## Run the application
 
-From the project root:
+Start both services from the repository root:
 
+```bash
+npm run dev
+```
+
+Or run them separately in two terminals:
+
+**Terminal 1 — backend**
+```bash
 npm run dev --prefix server
+```
 
-The backend runs at:
-
-http://localhost:3000
-
-2. Start the Frontend
-
-Open another terminal and run:
-
+**Terminal 2 — frontend**
+```bash
 npm run dev --prefix client
+```
 
-The frontend runs at:
+Local URLs:
 
-http://localhost:5173
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:5173 |
+| Backend API | http://localhost:3000 |
+| API health check | http://localhost:3000/api/health |
 
-3. Application URLs
+## Testing
 
-Service
+### Backend automated tests
 
-URL
-
-Frontend
-
-http://localhost:5173
-
-Backend API
-
-http://localhost:3000
-
-API Health Check
-
-http://localhost:3000/api/health
-
-4. Prisma Studio
-
-To inspect database records using Prisma Studio:
-
-npm run db:studio --prefix server
-
-Testing
-
-1. Backend Automated Tests
-
-Run the backend test suite:
-
+```bash
 npm test --prefix server
+```
 
-The automated tests cover:
+The test suite includes checks for QR generation and signature validation, invalid QR tokens, promotional discount calculations, feedback validation and authorization, and database reconnect behavior.
 
-QR code generation and signature verification.
+### Frontend production build
 
-Detection of invalid or tampered QR tokens.
-
-Promotional discount calculations.
-
-Feedback rating validation.
-
-Feedback ticket access authorization.
-
-Feedback route authorization.
-
-Database reconnect retry behavior for transient connection errors.
-
-Latest recorded result: 7 tests passed, 0 failed.
-
-2. Frontend Production Build
-
-Build the frontend:
-
+```bash
 npm run build --prefix client
+```
 
-The production build completed successfully during the latest local verification.
+### Performance benchmark
 
-The build uses code splitting to load the gate scanner separately rather than including it in the initial application bundle.
+From the repository root:
 
-3. Performance Benchmark
-
-Run the benchmark from the project root:
-
+```bash
 node server/tests/benchmark.js
+```
 
-The benchmark performs read-only health and event API requests and measures request latency, including a 50-request concurrent burst.
+The benchmark measures health and event API request latency, including a concurrent request burst. It is not a substitute for a complete load, security, or production-readiness test.
 
-Important: This benchmark is not a full 500-user load test and does not establish that NFR-03 has been satisfied.
+### Manual browser testing
 
-4. Manual Browser Testing
+Important workflows to verify include:
 
-The application has also undergone manual browser testing covering:
+- Registration, login, and logout.
+- Event discovery and search.
+- Role-based page access.
+- Demo ticket purchase and QR ticket generation.
+- QR verification and duplicate check-in prevention.
+- Ticket transfer, cancellation, and refund workflows.
+- Feedback submission and duplicate prevention.
+- CSV export.
+- Responsive layouts on desktop, tablet, and mobile.
 
-Event discovery and search.
+## Deployment on Render
 
-User registration, login, and logout.
+The project is a monorepo with separate frontend and backend services.
 
-Role-based page access.
+### 1. Backend web service
 
-Ticket purchasing using the demo payment environment.
+Create a Render **Web Service** connected to this repository.
 
-QR ticket generation and verification.
+| Setting | Value |
+|---|---|
+| Branch | `main` |
+| Root Directory | `server` |
+| Build Command | `npm install && npx prisma generate` |
+| Start Command | `npm start` |
 
-Duplicate check-in prevention.
+Configure the backend environment variables in Render:
 
-Ticket transfers.
+- `DATABASE_URL`: connection string for the hosted PostgreSQL database.
+- `CLIENT_URL`: exact public frontend origin.
+- `JWT_SECRET`: strong, unique secret.
+- `QR_SECRET`: strong, unique secret.
+- `NODE_ENV`: `production`.
+- Configure SMTP and payment variables only when those integrations are needed.
 
-Ticket cancellation and refund workflow.
+Render supplies the `PORT` environment variable to web services. The server should listen on that value.
 
-Feedback submission and duplicate prevention.
+### 2. Frontend static site
 
-CSV export.
+Create a Render **Static Site** connected to the same repository.
 
-Responsive layouts on desktop, tablet, and mobile screen sizes.
+| Setting | Value |
+|---|---|
+| Branch | `main` |
+| Root Directory | `client` |
+| Build Command | `npm run build` |
+| Publish Directory | `dist` |
 
-Payment Integration
+Add this frontend environment variable before building:
 
-Evently currently supports a demo payment environment for development and demonstration.
+```env
+VITE_API_URL=https://YOUR-BACKEND-SERVICE.onrender.com
+```
 
-A Daraja STK Push and webhook adapter has been implemented, but live payment credentials have not been configured or verified.
+Replace the example with the actual backend service URL, then trigger a new frontend deploy after changing the value.
 
-Therefore, real payment processing is not claimed to be operational.
+### 3. React Router rewrite
 
-Current Verification Status
+For client-side routes such as `/register` and `/login`, add a Render Static Site rewrite:
 
-Area
+| Source | Destination | Action |
+|---|---|---|
+| `/*` | `/index.html` | Rewrite |
 
-Latest Status
+This allows the React application to handle routes instead of Render returning a static-site 404.
 
-Backend automated tests
+### 4. Verify the deployment
 
-7 passed, 0 failed
+- Open the backend health endpoint: `https://YOUR-BACKEND-SERVICE.onrender.com/api/health`.
+- Open the frontend home page and refresh a nested route such as `/register`.
+- Check the browser Network tab for API request failures.
+- Confirm that the backend CORS origin matches the frontend URL exactly.
+- Test registration, login, event loading, and the main ticket workflows.
 
-Frontend production build
+**Current project deployment URLs:**
 
-Successful
+- Frontend: https://evently-frontend-hepx.onrender.com
+- Backend API: https://evently-backend-ikee.onrender.com
+- Health check: https://evently-backend-ikee.onrender.com/api/health
 
-Main frontend bundle
+Hosted services and individual workflows may change. Verify the live deployment rather than assuming every feature is operational.
 
-Approximately 241 KB
+## Payment integration
 
-Gate scanner lazy-loaded chunk
+Evently supports a demo payment workflow for development and demonstration.
 
-Approximately 344 KB
+A Daraja STK Push and webhook adapter is present in the project, but real payment processing requires valid provider credentials, a reachable callback URL, and end-to-end verification. Do not treat the demo workflow as a live payment integration.
 
-Event discovery and search
+## Security notes
 
-Manually tested
-
-Authentication and role access
-
-Manually tested
-
-Ticket purchasing
-
-Demo workflow tested
-
-QR verification
-
-Manually tested
-
-Duplicate check-in prevention
-
-Manually tested
-
-Ticket transfer
-
-Manually tested
-
-Cancellation and refund workflow
-
-Manually tested
-
-Feedback management
-
-Manually tested
-
-CSV export
-
-Manually tested
-
-Physical camera QR scanning
-
-Manually tested
-
-Offline synchronization
-
-Manually tested
-
-Direct API security probes
-
-Manually tested
-
-Full 500-user load test
-
-Manually tested
-
-Verification results describe development testing and do not constitute a production security or performance certification.
-
-Project Scope
-
-This version of Evently is intended for local development, testing, and university project demonstration.
-
-It is not presented as a production-deployed payment platform. External payment credentials, production hosting, and additional performance, security, and usability verification remain outstanding.
-
-Security Notes
-
-Use strong secrets and passwords in local configuration.
-
-Never commit .env files or sensitive credentials.
-
-Do not use example development credentials in production.
-
-Keep database access restricted.
-
-Do not expose password reset tokens or authentication secrets.
-
-Use HTTPS and production-grade security configuration before public deployment.
-
-Review database migrations and back up important data before applying schema changes.
-
-License
-
-This project was developed for academic purposes.
-
-Add an appropriate open-source license and contributor information if required by the project team.
+- Never commit `.env` files, passwords, API keys, database credentials, SMTP credentials, or private tokens.
+- Use strong, unique secrets for JWT signing and QR verification.
+- Do not use development fallback secrets in a public deployment.
+- Keep database credentials private and restrict database network access.
+- Do not expose password-reset tokens or authentication secrets in logs or screenshots.
+- Use HTTPS for public deployments.
+- Review database migrations and back up important data before changing a hosted schema.
+- Rotate any credential that has been exposed.
+
+## License
+
+This project was developed for academic purposes. No separate open-source license has been specified in this repository.
