@@ -306,7 +306,7 @@ Create a Render **Web Service** connected to this repository.
 |---|---|
 | Branch | `main` |
 | Root Directory | `server` |
-| Build Command | `npm install && npx prisma generate` |
+| Build Command | `npm install && npx prisma generate && npx prisma migrate deploy` |
 | Start Command | `npm start` |
 
 Configure the backend environment variables in Render:
@@ -363,6 +363,12 @@ This allows the React application to handle routes instead of Render returning a
 - Backend API: https://evently-backend-ikee.onrender.com
 - Health check: https://evently-backend-ikee.onrender.com/api/health
 
+**Deployment verification (December 2026):**
+- The two checked-in Prisma migrations were successfully applied to the hosted PostgreSQL database using `prisma migrate deploy`.
+- The backend service started successfully after the migration deployment.
+- Production user registration and login were subsequently tested successfully.
+- These checks confirm the database schema and basic authentication flow; they do not certify every feature or payment workflow.
+
 Hosted services and individual workflows may change. Verify the live deployment rather than assuming every feature is operational.
 
 ## Payment integration
@@ -376,7 +382,7 @@ A Daraja STK Push and webhook adapter is present in the project, but real paymen
 - Never commit `.env` files, passwords, API keys, database credentials, SMTP credentials, or private tokens.
 - Use strong, unique secrets for JWT signing and QR verification.
 - Do not use development fallback secrets in a public deployment.
-- Keep database credentials private and restrict database network access.
+- Keep database credentials private and restrict database network access to trusted IP ranges. The current Render PostgreSQL inbound rule allows `0.0.0.0/0` (all IPv4 addresses); replace it with a narrow allowlist when external administration is no longer needed.
 - Do not expose password-reset tokens or authentication secrets in logs or screenshots.
 - Use HTTPS for public deployments.
 - Review database migrations and back up important data before changing a hosted schema.
